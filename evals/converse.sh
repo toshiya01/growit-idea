@@ -67,12 +67,13 @@ case "$TOOL" in
       --disallowedTools AskUserQuestion ${SEARCH:+--allowedTools WebSearch WebFetch} ${iso[@]+"${iso[@]}"} ${res[@]+"${res[@]}"} ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
       < /dev/null > "$RAW" 2> "$RAW.err" || true ;;
   codex)
+    # 로그인한 계정에 연결된 앱(메일, 연락처 등)을 쓰지 못하게 막는다. 홈 폴더를 비워도 계정을 따라 연결되어, 시험 대화가 실제 연락처를 찾은 적이 있다
     h="$REAL_HOME"; [ "$WITH" != "home" ] && h="$OUT/home"
     if [ -z "$SID" ]; then
-      env -u CODEX_HOME HOME="$h" command codex exec --json -s workspace-write ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
+      env -u CODEX_HOME HOME="$h" command codex exec --json --disable apps --disable plugins -s workspace-write ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
         -o "$OUT/last.txt" "$MSG" < /dev/null > "$RAW" 2> "$RAW.err" || true
     else
-      env -u CODEX_HOME HOME="$h" command codex exec resume --json -c sandbox_mode='"workspace-write"' ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
+      env -u CODEX_HOME HOME="$h" command codex exec resume --json --disable apps --disable plugins -c sandbox_mode='"workspace-write"' ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
         -o "$OUT/last.txt" "$SID" "$MSG" < /dev/null > "$RAW" 2> "$RAW.err" || true
     fi ;;
   antigravity)

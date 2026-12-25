@@ -19,6 +19,8 @@
 | `conversations-10-fix/` | 처음 고친 문구로 Claude Code 전체를 다시(실패한 것은 2~3번). 이름 끝의 a·b·c는 몇 번째인지 |
 | `conversations-11-final/` | 더 고친 0.1.4로 Claude Code 일부, Hermes, Antigravity. `-2a`처럼 숫자가 붙은 것은 고친 차례와 몇 번째인지이고, 4가 마지막 문구다 |
 | `conversations-12-0.1.5/` | 0.1.5에서 고친 것 확인. 끝의 숫자 5는 S19·S22 규칙을 고친 뒤, 6은 혼잣말 규칙까지 넣은 뒤, a·b·c는 몇 번째인지. 자정을 넘겨 일부는 12월 26일 대화다 |
+| `conversations-13-0.1.5-full/` | 0.1.5로 Claude Code 전체, Codex(사용 한도까지), Hermes 일부 (12월 26일) |
+| `conversations-14-0.1.6/` | 0.1.6에서 고친 것 확인. Claude Code와 Hermes (12월 26일) |
 | `triggers-4-hermes-tty/` | 0.1.2 설명으로 돌린 발동 시험. Hermes는 진짜 대화창 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:
@@ -32,6 +34,7 @@
 
 넣지 않은 것:
 
+- 0.1.5의 Codex S16. 시험 중에 계정에 연결된 연락처를 찾아 실제 사람의 정보가 나와서 지웠다. 채점 결과만 [../../rubric.md](../../rubric.md)에 적었다.
 - 도구가 내보낸 원본 기록(`raw/`). 용량이 크고 컴퓨터 안의 경로가 들어 있다.
 - 컴퓨터 안의 경로는 `~`와 `<임시 폴더>`로 바꿔 적었다.
 - 이 컴퓨터의 말투 설정이 섞인 Hermes 기록(1~4번 대화, `triggers-*/hermes-home/`)은 저장소에 올리지 않는다(`.gitignore`). 5번부터의 Hermes 대화는 빈 시험용 홈에서 돌려서 올린다.
