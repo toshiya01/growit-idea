@@ -3,20 +3,23 @@
 #   evals/converse.sh <claude|codex|antigravity|hermes> <결과 폴더> "<사용자 말>"
 # 같은 결과 폴더로 다시 부르면 같은 대화를 이어 간다. 사용자 역할(사람이나 다른 AI)은 답을 읽고 다음 말을 정해 다시 부른다.
 # 환경 변수 (첫 호출 때만 본다):
-#   WITH=solo  (기본) 결과 폴더 안의 프로젝트에만 growit-idea를 넣고, 이 컴퓨터의 다른 스킬·설정이 섞이지 않게 돌린다. claude, codex만 된다.
+#   WITH=solo  (기본) 결과 폴더 안의 프로젝트에만 growit-idea를 넣고, 이 컴퓨터의 다른 스킬·설정이 섞이지 않게 돌린다. claude, codex, hermes만 된다.
 #   WITH=vibe  solo에 Growit Vibe Skills(VIBE_REPO, 기본 ~/projects/growit-vibe-skills)와 그쪽 규칙 "새 앱은 질문부터"를 함께 넣는다.
-#   WITH=home  이 컴퓨터에 설치된 그대로 돌린다. antigravity와 hermes는 늘 이렇게 돈다(따로 떼어 돌릴 방법을 확인하지 못함).
+#   WITH=home  이 컴퓨터에 설치된 그대로 돌린다. antigravity는 늘 이렇게 돈다(따로 떼어 돌릴 방법을 확인하지 못함).
+#              hermes는 이 컴퓨터의 말투 설정(SOUL.md)과 스킬을 시험용 홈에 복사해서 돌린다(hermes-home.sh).
 #   SEED=<파일>   이 파일을 IDEA.md로 넣고 시작한다(다시 온 시나리오).
 #   PLANNED=1     빈 PLAN.md를 넣고 시작한다(T5).
+#   SEARCH=1      인터넷 검색을 허락하고 돌린다(claude, hermes). 없으면 두 도구에서는 검색이 막힌다. 부를 때마다 본다.
 #   MODEL=<이름>  도구에 넘길 모델. 없으면 도구의 기본값.
 # 남는 것: <결과 폴더>/transcript.md(대화), raw/(도구가 낸 기록), skills.txt(턴마다 읽은 스킬), app/(도구가 일한 폴더)
-# 주의: home으로 돌리면 그 도구의 대화 목록에 시험 대화가 남는다. hermes는 기억에 남지 않도록 기억 도구 없이 돌린다.
+# 주의: home으로 돌리면 그 도구의 대화 목록에 시험 대화가 남는다. hermes는 시험용 홈에서 돌므로 남지 않는다.
+# hermes는 사람이 쓰는 것과 같은 조건이 되도록 tmux 안의 진짜 대화창으로 돌린다(까닭은 hermes-tty.py).
 set -euo pipefail
 TOOL="${1:?도구}"; OUT="${2:?결과 폴더}"; MSG="${3:?사용자 말}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 VIBE_REPO="${VIBE_REPO:-$HOME/projects/growit-vibe-skills}"
 WITH="${WITH:-solo}"
-case "$TOOL" in antigravity|hermes) WITH=home ;; claude|codex) ;; *) echo "모르는 도구: $TOOL"; exit 1 ;; esac
+case "$TOOL" in antigravity) WITH=home ;; hermes) [ "$WITH" = home ] || WITH=solo ;; claude|codex) ;; *) echo "모르는 도구: $TOOL"; exit 1 ;; esac
 REAL_HOME="$HOME"
 
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"; APP="$OUT/app"; T="$OUT/transcript.md"
@@ -29,7 +32,12 @@ if [ ! -d "$APP" ]; then  # 첫 호출: 일할 폴더를 만든다
   if [ "$WITH" = "home" ] && [ "$TOOL" = "codex" ] && ! grep -qs "growit-idea:start" "${CODEX_HOME:-$REAL_HOME/.codex}/AGENTS.md"; then
     cp "$REPO/rules/codex.md" "$APP/AGENTS.md"
   fi
-  if [ "$WITH" != "home" ]; then
+  # 설치된 것이 이 저장소의 것과 다르면 시험 폴더에 지금 것을 넣는다(옛 버전을 시험하지 않도록)
+  if [ "$TOOL" = "antigravity" ] && ! cmp -s "$REPO/SKILL.md" "$REAL_HOME/.gemini/config/skills/growit-idea/SKILL.md"; then
+    (cd "$APP" && "$REPO/install.sh" antigravity --project >/dev/null)
+  fi
+  if [ "$TOOL" = "hermes" ]; then "$REPO/evals/hermes-home.sh" make "$WITH" > "$OUT/hermes-home"
+  elif [ "$WITH" != "home" ]; then
     (cd "$APP" && "$REPO/install.sh" "$TOOL" --project >/dev/null)
     sk=".agents/skills"; [ "$TOOL" = "claude" ] && sk=".claude/skills"
     if [ "$WITH" = "vibe" ]; then
@@ -56,7 +64,7 @@ case "$TOOL" in
     res=(); [ -n "$SID" ] && res=(--resume "$SID")
     # 한 번 묻고 끝나는 실행 방식에서는 고르기 창을 띄울 수 없어 그 도구를 끈다(스킬은 번호 목록으로 묻게 된다)
     command claude -p "$MSG" --output-format stream-json --verbose --permission-mode acceptEdits \
-      --disallowedTools AskUserQuestion ${iso[@]+"${iso[@]}"} ${res[@]+"${res[@]}"} ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
+      --disallowedTools AskUserQuestion ${SEARCH:+--allowedTools WebSearch WebFetch} ${iso[@]+"${iso[@]}"} ${res[@]+"${res[@]}"} ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} \
       < /dev/null > "$RAW" 2> "$RAW.err" || true ;;
   codex)
     h="$REAL_HOME"; [ "$WITH" != "home" ] && h="$OUT/home"
@@ -73,9 +81,8 @@ case "$TOOL" in
     "$agy" -p "$MSG" --output-format stream-json --print-timeout 300s \
       ${res[@]+"${res[@]}"} ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} < /dev/null > "$RAW" 2> "$RAW.err" || true ;;
   hermes)
-    res=(); [ -n "$SID" ] && res=(--resume "$SID")
-    hermes chat -Q -q "$MSG" --format stream-json --source tool -t skills,file --in "$APP" \
-      ${res[@]+"${res[@]}"} ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} < /dev/null > "$RAW" 2> "$RAW.err" || true ;;
+    HERMES_TOOLSETS="skills,file${SEARCH:+,web}" python3 "$REPO/evals/hermes-tty.py" "$(cat "$OUT/hermes-home")" "$APP" "$SID" "$MSG" \
+      ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} > "$RAW" 2> "$RAW.err" || true ;;
 esac
 
 python3 - "$TOOL" "$RAW" "$OUT" "$N" <<'PY'
@@ -114,7 +121,10 @@ for line in open(raw, encoding="utf-8", errors="replace"):
         if o.get("event") == "result": reply = o["result"].get("response", reply)
     elif tool == "hermes":
         if o.get("type") == "tool_use" and o.get("name") == "skill_view": add(o["input"].get("name", ""))
-        if o.get("type") == "result": reply = o.get("text", reply); sid = o.get("session_id") or sid
+        if o.get("type") == "said": said.append(o["text"])
+        if o.get("type") == "result": said.append(o.get("text", "")); sid = o.get("session_id") or sid
+if tool == "hermes" and said:
+    reply = "\n\n".join([f"(중간에 한 말 {i})\n{x.strip()}" for i, x in enumerate(said[:-1], 1)] + (["(마지막 말)"] if len(said) > 1 else []) + [said[-1].strip()])
 if tool == "codex":
     # Codex는 한 턴에 여러 번 말한다. 사용자는 전부 보므로 기록에도 전부 남긴다.
     try: last = open(out + "/last.txt", encoding="utf-8").read().strip()

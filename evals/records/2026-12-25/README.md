@@ -11,6 +11,9 @@
 | `triggers-1-first/` | 발동 시험 첫 실행 (T1~T9) |
 | `triggers-2-after-fix/` | 설명을 고친 뒤의 발동 시험 (T1~T9, T11~T13) |
 | `triggers-3-codex-rule/` | Codex 안내를 넣은 뒤 마지막 문구로 돌린 발동 시험 |
+| `conversations-5-more-tools/` | 0.1.2 문구로 Hermes·Claude Code·Codex의 다른 시나리오와 반복 (사용자 역할: `play.py`) |
+| `conversations-6-after-fix/` | ⑤에서 드러난 것을 고친 뒤 다시 한 대화와 Antigravity |
+| `triggers-4-hermes-tty/` | 0.1.2 설명으로 돌린 발동 시험. Hermes는 진짜 대화창 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:
 
@@ -25,5 +28,5 @@
 
 - 도구가 내보낸 원본 기록(`raw/`). 용량이 크고 컴퓨터 안의 경로가 들어 있다.
 - 컴퓨터 안의 경로는 `~`와 `<임시 폴더>`로 바꿔 적었다.
-- `hermes-*` 폴더는 이 컴퓨터에는 있지만 저장소에는 올리지 않는다(`.gitignore`). 시험한 컴퓨터 주인이 넣은 말투 설정이 답에 섞여 있다.
+- 이 컴퓨터의 말투 설정이 섞인 Hermes 기록(1~4번 대화, `triggers-*/hermes-home/`)은 저장소에 올리지 않는다(`.gitignore`). 5번부터의 Hermes 대화는 빈 시험용 홈에서 돌려서 올린다.
 - "한 달에 벌고 싶은 돈"을 대화 내용을 보고 묻게 바꾼 것은 이 기록보다 뒤의 일이라 여기에 없다.

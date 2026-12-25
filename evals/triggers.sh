@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 발동 시험(T1~T9, T11~T13)을 도구·환경마다 한 번씩 돌린다. 첫 답과 읽은 스킬만 남긴다.
 #   evals/triggers.sh <결과 폴더> [도구:환경 ...]   예: evals/triggers.sh /tmp/t claude:solo codex:vibe hermes:home
-# 환경은 converse.sh의 WITH와 같다(solo, vibe, home). 안 적으면 여덟 가지를 모두 돌린다.
+# 환경은 converse.sh의 WITH와 같다(solo, vibe, home). 안 적으면 아홉 가지를 모두 돌린다.
 # 환경마다 한꺼번에 JOBS개(기본 3)씩 돌린다. ONLY="T1 T4"처럼 적으면 그 항목만 돌린다.
 # 채점은 사람이 한다: <결과 폴더>/summary.tsv 에서 읽은 스킬을 보고, T6은 첫 답을 읽는다.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:?결과 폴더}"; shift || true
-[ "$#" -gt 0 ] || set -- claude:solo claude:vibe claude:home codex:solo codex:vibe codex:home antigravity:home hermes:home
+[ "$#" -gt 0 ] || set -- claude:solo claude:vibe claude:home codex:solo codex:vibe codex:home antigravity:home hermes:solo hermes:home
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 SEEDFILE="$OUT/seed-IDEA.md"
 python3 - "$HERE/scenarios.md" "$SEEDFILE" <<'PY'

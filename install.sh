@@ -138,6 +138,9 @@ copy_skill() {  # $1 = 도구
   mkdir -p "$(dirname "$d")"
   mv "$t" "$d"; chmod -R u+rwX,go+rX "$d"
   echo "- $tool: $d 에 v$VERSION 설치. 이름으로 부를 때: $(call_hint "$tool")"
+  if [ "$tool" = hermes ]; then
+    echo "  · Hermes가 뒤에서 계속 켜져 있으면(텔레그램 연결 등) 창만 껐다 켜서는 새 스킬을 모를 수 있어요. 하던 일이 없을 때 'hermes gateway restart'를 한 번 실행해 주세요."
+  fi
   if [ "$SCOPE" = "--project" ] && [ "$tool" != "claude" ]; then
     echo "  · 이 폴더는 Codex·Antigravity·Hermes가 함께 읽어요."
     echo "  · Hermes는 프로젝트 폴더의 스킬을 바로 읽지 않아요. 쓰려면 이 폴더에서 'hermes skills trust'를 한 번 실행해 주세요."
