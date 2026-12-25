@@ -2,9 +2,7 @@
 지금 파일을 만들고 있다면 즉시 멈춰 주세요. 이미 만든 파일은 그대로 두고 커밋하지 마세요.
 
 1. docs/PRD.md를 끝까지 읽습니다.
-2. 11장의 참고 저장소 3곳의 원문을 확인합니다.
-   - https://github.com/selfishclub/selfish-core
-   - https://github.com/garrytan/gstack/blob/main/office-hours/SKILL.md.tmpl
+2. 함께 쓰는 Growit Vibe Skills의 원문을 확인합니다.
    - https://github.com/toshiya01/growit-vibe-skills (로컬 사본: ~/projects/growit-vibe-skills)
    - 현재 vibe-start 원문도 확인합니다. 버전을 적고, 입력·출력과 언제 불리는지 확인합니다.
 3. 코드를 쓰기 전에 구현 계획을 보여 주고 승인을 받습니다.

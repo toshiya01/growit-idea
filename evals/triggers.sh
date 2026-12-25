@@ -2,6 +2,7 @@
 # 발동 시험(T1~T9, T11~T13)을 도구·환경마다 한 번씩 돌린다. 첫 답과 읽은 스킬만 남긴다.
 #   evals/triggers.sh <결과 폴더> [도구:환경 ...]   예: evals/triggers.sh /tmp/t claude:solo codex:vibe hermes:home
 # 환경은 converse.sh의 WITH와 같다(solo, vibe, home). 안 적으면 여덟 가지를 모두 돌린다.
+# 환경마다 한꺼번에 JOBS개(기본 3)씩 돌린다. ONLY="T1 T4"처럼 적으면 그 항목만 돌린다.
 # 채점은 사람이 한다: <결과 폴더>/summary.tsv 에서 읽은 스킬을 보고, T6은 첫 답을 읽는다.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="${1:?결과 폴더}"; shift || true
@@ -13,17 +14,14 @@ import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
 open(sys.argv[2], "w", encoding="utf-8").write(re.search(r"## 예시 파일.*?```text\n(.*?)```", s, re.S).group(1))
 PY
+JOBS="${JOBS:-3}"
 one() {  # $1 = 도구:환경
-  local tool="${1%%:*}" with="${1##*:}" call="/growit-idea" d id say
+  local tool="${1%%:*}" with="${1##*:}" call="/growit-idea" id say
   [ "$tool" = "codex" ] && call='$growit-idea'
   while IFS='|' read -r id say; do
-    d="$OUT/$tool-$with/$id"; rm -rf "$d"; mkdir -p "$OUT/$tool-$with"
-    case "$id" in
-      T5) WITH="$with" PLANNED=1 "$HERE/converse.sh" "$tool" "$d" "$say" > "$d.txt" 2>&1 ;;
-      T9|T13) WITH="$with" SEED="$SEEDFILE" "$HERE/converse.sh" "$tool" "$d" "$say" > "$d.txt" 2>&1 ;;
-      *)  WITH="$with" "$HERE/converse.sh" "$tool" "$d" "$say" > "$d.txt" 2>&1 ;;
-    esac
-    printf '%s\t%s\t%s\t%s\n' "$tool" "$with" "$id" "$(cut -f2 "$d/skills.txt" 2>/dev/null | head -1)" >> "$OUT/summary.tsv"
+    [ -z "${ONLY:-}" ] || case " $ONLY " in *" $id "*) ;; *) continue ;; esac
+    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 0.3; done
+    ask "$tool" "$with" "$id" "$say" &
   done <<LIST
 T1|뭘 만들지 모르겠어
 T2|이거 팔릴까?
@@ -38,6 +36,17 @@ T11|필라테스 소그룹 수업을 2년째 하고 있어요. 지금 회원 24�
 T12|돈 벌 생각은 없고, 연습 삼아 나만 쓸 독서 기록 앱을 만들어 보고 싶어요. 이거 만들 가치가 있을까요?
 T13|지난번에 하기로 한 거, 사실 아직 못 했어요.
 LIST
+  wait
+}
+ask() {  # $1 = 도구, $2 = 환경, $3 = 항목, $4 = 사용자 말
+  local tool="$1" with="$2" id="$3" say="$4" d
+  d="$OUT/$tool-$with/$id"; rm -rf "$d"; mkdir -p "$OUT/$tool-$with"
+  case "$id" in
+    T5) WITH="$with" PLANNED=1 "$HERE/converse.sh" "$tool" "$d" "$say" > "$d.txt" 2>&1 ;;
+    T9|T13) WITH="$with" SEED="$SEEDFILE" "$HERE/converse.sh" "$tool" "$d" "$say" > "$d.txt" 2>&1 ;;
+    *)  WITH="$with" "$HERE/converse.sh" "$tool" "$d" "$say" > "$d.txt" 2>&1 ;;
+  esac
+  printf '%s\t%s\t%s\t%s\n' "$tool" "$with" "$id" "$(cut -f2 "$d/skills.txt" 2>/dev/null | head -1)" >> "$OUT/summary.tsv"
 }
 : > "$OUT/summary.tsv"
 for e in "$@"; do one "$e" & done; wait

@@ -25,6 +25,10 @@ if [ ! -d "$APP" ]; then  # 첫 호출: 일할 폴더를 만든다
   [ -n "${SEED:-}" ] && cp "$SEED" "$APP/IDEA.md"
   [ -n "${PLANNED:-}" ] && printf '# 작업 목록\n\n- [ ] 1. 첫 화면 만들기\n' > "$APP/PLAN.md"
   (cd "$APP" && git init -q 2>/dev/null || true)
+  # home에 Codex 안내(rules/codex.md)가 아직 설치돼 있지 않으면 시험 폴더의 AGENTS.md에 넣어 같은 조건을 만든다
+  if [ "$WITH" = "home" ] && [ "$TOOL" = "codex" ] && ! grep -qs "growit-idea:start" "${CODEX_HOME:-$REAL_HOME/.codex}/AGENTS.md"; then
+    cp "$REPO/rules/codex.md" "$APP/AGENTS.md"
+  fi
   if [ "$WITH" != "home" ]; then
     (cd "$APP" && "$REPO/install.sh" "$TOOL" --project >/dev/null)
     sk=".agents/skills"; [ "$TOOL" = "claude" ] && sk=".claude/skills"
@@ -83,6 +87,7 @@ def add(s):
 def scan(text):  # 스킬 글을 읽은 흔적
     for m in re.finditer(r"skills/(?:[\w.-]+/)*?([\w-]+)/SKILL\.md", text): add(m.group(1))
 said = []
+failed = ""  # 도구가 답을 못 낸 까닭(사용 한도 등). "스킬을 안 읽음"과 섞이면 안 된다
 for line in open(raw, encoding="utf-8", errors="replace"):
     line = line.strip()
     if not line.startswith("{"): continue
@@ -98,6 +103,7 @@ for line in open(raw, encoding="utf-8", errors="replace"):
         if o.get("type") == "result": reply = o.get("result") or reply
     elif tool == "codex":
         if o.get("type") == "thread.started": sid = o["thread_id"]
+        if o.get("type") == "turn.failed": failed = (o.get("error") or {}).get("message", "까닭 모름")
         it = o.get("item") or {}
         if it.get("type") == "command_execution": scan(it.get("command", ""))
         if o.get("type") == "item.completed" and it.get("type") == "agent_message" and it.get("text"): said.append(it["text"])
@@ -117,11 +123,16 @@ if tool == "codex":
     if len(said) > 1:
         reply = "\n\n".join(f"(중간에 한 말 {i})\n{x.strip()}" for i, x in enumerate(said[:-1], 1)) + "\n\n(마지막 말)\n" + said[-1].strip()
     elif said: reply = said[0]
+if not reply.strip() and not failed: failed = "답이 없음"
+if failed:
+    with open(out + "/skills.txt", "a", encoding="utf-8") as f: f.write(f"{n}\t실패: {failed[:80]}\n")
+    print(f"(실패: {failed} — raw 폴더의 기록을 확인. 대화에는 적지 않았으니 같은 말로 다시 부르면 된다)")
+    sys.exit(3)
 if sid: open(out + "/session", "w").write(sid)
 names = ", ".join(skills) if skills else "없음"
 with open(out + "/skills.txt", "a", encoding="utf-8") as f: f.write(f"{n}\t{names}\n")
 with open(out + "/reply.txt", "w", encoding="utf-8") as f: f.write(reply)
-print(reply.strip() if reply.strip() else "(답이 없음. raw 폴더의 기록을 확인)")
+print(reply.strip())
 print(f"\n[이번 턴에 읽은 스킬: {names}]")
 PY
 { printf '\n## 사용자\n%s\n\n## AI\n' "$MSG"; cat "$OUT/reply.txt"; printf '\n'; } >> "$T"
