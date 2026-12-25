@@ -15,6 +15,9 @@
 | `conversations-6-after-fix/` | ⑤에서 드러난 것을 고친 뒤 다시 한 대화와 Antigravity |
 | `conversations-7-remaining/` | 0.1.3으로 네 도구의 남은 시나리오와 반복. Antigravity는 시험 폴더 안의 쓰기를 허락하고 돌림 |
 | `conversations-8-final-check/` | ⑦에서 통과하지 못한 시나리오를 고친 뒤 두 번씩 |
+| `conversations-9-regression/` | 0.1.3 전체 회귀. Claude Code 25개, Hermes 24개 |
+| `conversations-10-fix/` | 처음 고친 문구로 Claude Code 전체를 다시(실패한 것은 2~3번). 이름 끝의 a·b·c는 몇 번째인지 |
+| `conversations-11-final/` | 더 고친 0.1.4로 Claude Code 일부, Hermes, Antigravity. `-2a`처럼 숫자가 붙은 것은 고친 차례와 몇 번째인지이고, 4가 마지막 문구다 |
 | `triggers-4-hermes-tty/` | 0.1.2 설명으로 돌린 발동 시험. Hermes는 진짜 대화창 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:

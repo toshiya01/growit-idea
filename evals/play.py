@@ -18,8 +18,9 @@ def section(name):
 
 
 body = section(sc)
-if sc in ("S12", "S18"):
-    body += "\n(아래 S11의 첫 마디와 사용자 역할을 그대로 쓴다)\n" + section("S11")
+same = re.search(r"(S\d+)[과와] 같은 첫 마디", body)
+if same:
+    body += f"\n(아래 {same.group(1)}의 첫 마디와 사용자 역할을 그대로 쓴다. 위에 따로 적힌 것이 있으면 위를 따른다)\n" + section(same.group(1))
 first = re.search(r'첫 마디: "(.*?)"', body).group(1)
 env = dict(os.environ)
 if "예시 파일" in body:

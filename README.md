@@ -11,13 +11,12 @@
 
 ### 1. 설치하기
 
-Claude Code, Codex, Antigravity, Hermes 가운데 **내가 쓰는 AI 도구**를 열고, 아래 문장을 붙여 넣으세요. 괄호 자리에는 받은 폴더의 위치를 넣어요.
+Claude Code, Codex, Antigravity, Hermes 가운데 **내가 쓰는 AI 도구**를 열고, 아래 문장을 그대로 붙여 넣으세요.
 
-> growit-idea 폴더를 내 컴퓨터에 스킬로 설치해줘. 폴더 위치는 (여기에 폴더 위치) 야. 폴더 안의 install.sh를 쓰면 돼.
+> https://github.com/toshiya01/growit-idea 를 내려받아서 내 컴퓨터에 스킬로 설치해줘. README의 "AI가 읽는 설치 순서"대로 하면 돼.
 
-- 폴더 위치를 모르겠으면, 맥에서는 폴더를 마우스로 끌어다 대화창에 놓아 보세요. 위치가 글자로 들어가는 도구가 많아요.
 - "스킬"은 AI가 따라 하는 진행 순서를 적은 글이에요.
-- 아직 인터넷에 공개하기 전이라 내려받는 주소는 없어요.
+- 가입이나 로그인 없이 누구나 내려받을 수 있어요.
 
 ### 2. 도구를 껐다가 다시 켜기
 
@@ -119,7 +118,7 @@ AI는 추천만 하고, 결정은 내가 해요. 추천과 다르게 골라도 �
 
 ## 어디까지 확인했나요
 
-2026-12-25, 버전 0.1.3을 맥 한 대에서 시험한 결과예요. 사용자 역할도 채점도 AI가 맡았어요.
+2026-12-25에 맥 한 대에서 시험한 결과예요. 사용자 역할도 채점도 AI가 맡았고, **실제 초보자와는 아직 시험하지 않았어요.** 지금 버전(0.1.4)은 Claude Code와 Hermes에서 다시 시험했어요. Codex와 Antigravity의 결과는 바로 앞 버전(0.1.3)까지의 것이에요.
 
 | 무엇 | 결과 |
 |---|---|
@@ -129,15 +128,18 @@ AI는 추천만 하고, 결정은 내가 해요. 추천과 다르게 골라도 �
 | 끝까지 대화하기 | 네 도구 모두 결정하고 `IDEA.md`를 저장하는 데까지 갔어요. AI가 정한 것에 "내가 고름"(🙋) 표시가 붙는 실수가 있어 고쳤어요. 그래도 저장 전에 한 번 읽어 봐 주세요 |
 | 같은 말을 세 번 했을 때 | 네 도구 모두 세 번 다 같은 추천이 나왔어요 |
 | 허락받고 검색하기 | 네 도구 모두 먼저 물어보고 찾았고, 찾은 곳의 링크를 적었어요 |
+| 규칙대로 하는지 (0.1.4) | Hermes는 24가지 상황 중 21가지에서 규칙을 모두 지켰어요. Claude Code도 대부분 지켰지만, 한 번에 두 가지를 묻는 실수가 가끔 있었어요 |
 | 장사 계산 | 맞게 계산했어요. 그래도 AI는 틀릴 수 있으니 중요한 숫자는 직접 한 번 더 계산해 보세요 |
 
 자세한 기록은 [말로 부르기 시험](evals/triggers.md)과 [대화 시험](evals/rubric.md)에 있어요.
 
 ## 터미널로 직접 설치하기
 
-터미널을 쓸 줄 안다면 받은 폴더에서 직접 해도 돼요(맥·리눅스).
+터미널을 쓸 줄 안다면 직접 해도 돼요(맥·리눅스).
 
 ```
+git clone https://github.com/toshiya01/growit-idea.git
+cd growit-idea
 ./install.sh claude          # 또는 codex / antigravity / hermes / all
 ./install.sh --version       # 설치된 버전 보기
 ./install.sh uninstall all   # 지우기
@@ -149,7 +151,7 @@ AI는 추천만 하고, 결정은 내가 해요. 추천과 다르게 골라도 �
 
 <details><summary>AI가 읽는 설치 순서</summary>
 
-1. 받은 폴더에 `SKILL.md`, `references/`, `rules/`, `install.sh`가 있는지 확인한다.
+1. `git clone https://github.com/toshiya01/growit-idea.git`으로 내려받는다(이미 받은 폴더가 있으면 그것을 쓴다). 받은 폴더에 `SKILL.md`, `references/`, `rules/`, `install.sh`가 있는지 확인한다.
 2. 맥·리눅스면 그 폴더에서 `./install.sh <도구>`를 실행한다. 도구 이름은 `claude`, `codex`, `antigravity`, `hermes` 가운데 사용자가 지금 쓰는 것이다. 이미 설치된 것이 다르면 스크립트가 `~/.growit-idea-backup/`에 백업한 뒤 덮어쓴다. `codex`면 스크립트가 `~/.codex/AGENTS.md`(프로젝트 설치면 그 폴더의 `AGENTS.md`) 끝에 `rules/codex.md`도 넣는다. 이것을 사용자에게 한 줄로 알린다.
 3. 스크립트를 쓸 수 없으면 `SKILL.md`, `references/`, `LICENSE`를 아래 위치의 `growit-idea` 폴더로 **복사**한다(링크로 연결하지 않는다). 이미 있으면 덮어쓰기 전에 사용자에게 묻는다.
 
