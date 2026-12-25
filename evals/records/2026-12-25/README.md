@@ -7,8 +7,10 @@
 | `conversations-1-first/` | 첫 실행. 고치기 전 |
 | `conversations-2-after-fix/` | 드러난 것을 한꺼번에 고친 뒤 다시 실행 |
 | `conversations-3-final-check/` | 조금 더 고친 뒤의 확인(Codex S11, Claude S21)과 S10·S17의 첫 완주 |
+| `conversations-4-codex-rule/` | Codex 안내(`rules/codex.md`)를 넣은 뒤의 Codex S11 (0.1.1) |
 | `triggers-1-first/` | 발동 시험 첫 실행 (T1~T9) |
 | `triggers-2-after-fix/` | 설명을 고친 뒤의 발동 시험 (T1~T9, T11~T13) |
+| `triggers-3-codex-rule/` | Codex 안내를 넣은 뒤 마지막 문구로 돌린 발동 시험 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:
 
