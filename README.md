@@ -187,7 +187,8 @@ growit-idea/
     ├── triggers.sh               발동 시험을 도구마다 돌리는 스크립트
     ├── converse.sh               실제 도구와 한 마디씩 주고받는 시험 스크립트
     ├── scenarios.md              대화 시나리오
-    └── rubric.md                 채점표와 기록
+    ├── rubric.md                 채점표와 기록
+    └── records/                  실제 대화 시험의 대화 기록과 채점 파일 (날짜별)
 ```
 
 고친 뒤에는 `evals/rubric.md`의 "E1 세는 명령"으로 쉬운 말을 다시 세고, `SKILL.md`가 8KB·150줄을 넘지 않는지 봐 주세요.
