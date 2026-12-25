@@ -13,6 +13,8 @@
 | `triggers-3-codex-rule/` | Codex 안내를 넣은 뒤 마지막 문구로 돌린 발동 시험 |
 | `conversations-5-more-tools/` | 0.1.2 문구로 Hermes·Claude Code·Codex의 다른 시나리오와 반복 (사용자 역할: `play.py`) |
 | `conversations-6-after-fix/` | ⑤에서 드러난 것을 고친 뒤 다시 한 대화와 Antigravity |
+| `conversations-7-remaining/` | 0.1.3으로 네 도구의 남은 시나리오와 반복. Antigravity는 시험 폴더 안의 쓰기를 허락하고 돌림 |
+| `conversations-8-final-check/` | ⑦에서 통과하지 못한 시나리오를 고친 뒤 두 번씩 |
 | `triggers-4-hermes-tty/` | 0.1.2 설명으로 돌린 발동 시험. Hermes는 진짜 대화창 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:

@@ -38,6 +38,8 @@ def user(history):
     p = subprocess.run(["claude", "-p", "--model", os.environ.get("USER_MODEL", "sonnet"), "--tools", "", "--setting-sources", "",
                         "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system],
                        input="지금까지의 대화:\n" + history + "\n\n사용자의 다음 말:", capture_output=True, text=True, cwd=tempfile.gettempdir())
+    if p.returncode or re.search(r"hit your .*limit", p.stdout):  # 사용 한도 안내문을 사용자 말로 보내지 않는다
+        sys.exit(f"{tool} {sc}: 사용자 역할이 멈춤 — {(p.stdout + p.stderr).strip()[:200]}")
     return p.stdout.strip()
 
 

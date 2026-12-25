@@ -9,7 +9,7 @@
 #              hermes는 이 컴퓨터의 말투 설정(SOUL.md)과 스킬을 시험용 홈에 복사해서 돌린다(hermes-home.sh).
 #   SEED=<파일>   이 파일을 IDEA.md로 넣고 시작한다(다시 온 시나리오).
 #   PLANNED=1     빈 PLAN.md를 넣고 시작한다(T5).
-#   SEARCH=1      인터넷 검색을 허락하고 돌린다(claude, hermes). 없으면 두 도구에서는 검색이 막힌다. 부를 때마다 본다.
+#   SEARCH=1      인터넷 검색을 허락하고 돌린다(claude, hermes, antigravity). 없으면 이 도구들에서는 검색이 막힌다. 부를 때마다 본다.
 #   MODEL=<이름>  도구에 넘길 모델. 없으면 도구의 기본값.
 # 남는 것: <결과 폴더>/transcript.md(대화), raw/(도구가 낸 기록), skills.txt(턴마다 읽은 스킬), app/(도구가 일한 폴더)
 # 주의: home으로 돌리면 그 도구의 대화 목록에 시험 대화가 남는다. hermes는 시험용 홈에서 돌므로 남지 않는다.
@@ -78,7 +78,10 @@ case "$TOOL" in
   antigravity)
     agy="$(command -v agy || echo "$REAL_HOME/.gemini/bin/agy")"
     res=(); [ -n "$SID" ] && res=(--conversation "$SID")
-    "$agy" -p "$MSG" --output-format stream-json --print-timeout 300s \
+    # 이 실행에만, 시험 폴더 안의 읽기·쓰기와 목록 보기를 허락한다(허락 창을 띄울 수 없어서). 다른 설정은 바뀌지 않는다
+    real="$(pwd -P)"; allow="\"write_file($real)\",\"read_file($real)\",\"command(ls)\""
+    [ -n "${SEARCH:-}" ] && allow="$allow,\"search_web(*)\",\"read_url(*)\""
+    "$agy" -p "$MSG" --settings "{\"permissions\":{\"allow\":[$allow]}}" --output-format stream-json --print-timeout 300s \
       ${res[@]+"${res[@]}"} ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} < /dev/null > "$RAW" 2> "$RAW.err" || true ;;
   hermes)
     HERMES_TOOLSETS="skills,file${SEARCH:+,web}" python3 "$REPO/evals/hermes-tty.py" "$(cat "$OUT/hermes-home")" "$APP" "$SID" "$MSG" \
