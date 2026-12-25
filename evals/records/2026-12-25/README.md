@@ -18,6 +18,7 @@
 | `conversations-9-regression/` | 0.1.3 전체 회귀. Claude Code 25개, Hermes 24개 |
 | `conversations-10-fix/` | 처음 고친 문구로 Claude Code 전체를 다시(실패한 것은 2~3번). 이름 끝의 a·b·c는 몇 번째인지 |
 | `conversations-11-final/` | 더 고친 0.1.4로 Claude Code 일부, Hermes, Antigravity. `-2a`처럼 숫자가 붙은 것은 고친 차례와 몇 번째인지이고, 4가 마지막 문구다 |
+| `conversations-12-0.1.5/` | 0.1.5에서 고친 것 확인. 끝의 숫자 5는 S19·S22 규칙을 고친 뒤, 6은 혼잣말 규칙까지 넣은 뒤, a·b·c는 몇 번째인지. 자정을 넘겨 일부는 12월 26일 대화다 |
 | `triggers-4-hermes-tty/` | 0.1.2 설명으로 돌린 발동 시험. Hermes는 진짜 대화창 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:
