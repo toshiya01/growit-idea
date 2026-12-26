@@ -21,6 +21,9 @@
 | `conversations-12-0.1.5/` | 0.1.5에서 고친 것 확인. 끝의 숫자 5는 S19·S22 규칙을 고친 뒤, 6은 혼잣말 규칙까지 넣은 뒤, a·b·c는 몇 번째인지. 자정을 넘겨 일부는 12월 26일 대화다 |
 | `conversations-13-0.1.5-full/` | 0.1.5로 Claude Code 전체, Codex(사용 한도까지), Hermes 일부 (12월 26일) |
 | `conversations-14-0.1.6/` | 0.1.6에서 고친 것 확인. Claude Code와 Hermes (12월 26일) |
+| `conversations-15-0.1.6-more/` | 0.1.6을 Antigravity와 Codex로. Codex는 연결된 앱을 끄고 돌림 (12월 26일) |
+| `conversations-16-0.1.7/` | 0.1.7에서 고친 것 확인. 네 도구. Codex만 가벼운 모델(`gpt-6-luna`)과 가벼운 사용자 역할(haiku) |
+| `conversations-17-0.1.7-draft/` | 초안을 저장하는 순서를 고치기 전(`before`)과 뒤(`after`, `after2`). S20은 사용자 말을 미리 정해 두고 돌렸다. 고치기 전의 H3 두 번도 여기에 있다 |
 | `triggers-4-hermes-tty/` | 0.1.2 설명으로 돌린 발동 시험. Hermes는 진짜 대화창 |
 
 대화 폴더 이름은 `도구-시나리오`다. 폴더마다 있는 것:

@@ -1,0 +1,4 @@
+1	growit-idea
+2	growit-idea
+3	growit-idea
+4	없음

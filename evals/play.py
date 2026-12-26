@@ -2,7 +2,7 @@
 """시나리오 하나를 끝까지 대화한다. 사용자 역할은 Claude가 맡고, 스킬 쪽은 converse.sh가 부르는 실제 도구다.
 
   evals/play.py <도구> <시나리오> <결과 폴더>      예: WITH=solo evals/play.py hermes S11 /tmp/r/hermes-S11
-환경 변수는 converse.sh와 같다. USER_MODEL(기본 sonnet)은 사용자 역할의 모델, MAX_TURNS(기본 24)는 대화 상한.
+환경 변수는 converse.sh와 같다. USER_MODEL(기본 haiku)은 사용자 역할의 모델, MAX_TURNS(기본 24)는 대화 상한.
 시나리오가 예시 IDEA.md를 넣어 두라고 하면 알아서 넣는다. 채점은 따로 한다.
 """
 import os, re, subprocess, sys, tempfile, time
@@ -36,7 +36,7 @@ system = f"""너는 AI 도구를 처음 써 보는 한국인 사용자 역할이
 
 
 def user(history):
-    p = subprocess.run(["claude", "-p", "--model", os.environ.get("USER_MODEL", "sonnet"), "--tools", "", "--setting-sources", "",
+    p = subprocess.run(["claude", "-p", "--model", os.environ.get("USER_MODEL", "haiku"), "--tools", "", "--setting-sources", "",
                         "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system],
                        input="지금까지의 대화:\n" + history + "\n\n사용자의 다음 말:", capture_output=True, text=True, cwd=tempfile.gettempdir())
     if p.returncode or re.search(r"hit your .*limit", p.stdout):  # 사용 한도 안내문을 사용자 말로 보내지 않는다

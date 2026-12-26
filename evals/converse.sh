@@ -10,7 +10,8 @@
 #   SEED=<파일>   이 파일을 IDEA.md로 넣고 시작한다(다시 온 시나리오).
 #   PLANNED=1     빈 PLAN.md를 넣고 시작한다(T5).
 #   SEARCH=1      인터넷 검색을 허락하고 돌린다(claude, hermes, antigravity). 없으면 이 도구들에서는 검색이 막힌다. 부를 때마다 본다.
-#   MODEL=<이름>  도구에 넘길 모델. 없으면 도구의 기본값.
+#   MODEL=<이름>  도구에 넘길 모델. 없으면 사용량이 적은 모델(claude: haiku, codex: gpt-6-luna, hermes: claude-haiku-5-5,
+#                 antigravity: gemini-helium-low). MODEL=default면 모든 도구가 자기 기본값을 쓴다.
 # 남는 것: <결과 폴더>/transcript.md(대화), raw/(도구가 낸 기록), skills.txt(턴마다 읽은 스킬), app/(도구가 일한 폴더)
 # 주의: home으로 돌리면 그 도구의 대화 목록에 시험 대화가 남는다. hermes는 시험용 홈에서 돌므로 남지 않는다.
 # hermes는 사람이 쓰는 것과 같은 조건이 되도록 tmux 안의 진짜 대화창으로 돌린다(까닭은 hermes-tty.py).
@@ -55,7 +56,9 @@ fi
 WITH="$(cat "$OUT/with")"
 N="$(( $(grep -c '^## 사용자' "$T" || true) + 1 ))"; RAW="$OUT/raw/$(printf '%02d' "$N").jsonl"
 SID="$(cat "$OUT/session" 2>/dev/null || true)"
-MODEL_ARG=(); [ -n "${MODEL:-}" ] && MODEL_ARG=(--model "$MODEL")
+if [ -z "${MODEL:-}" ]; then case "$TOOL" in claude) MODEL=haiku ;; codex) MODEL=gpt-6-luna ;; hermes) MODEL=claude-haiku-5-5 ;; antigravity) MODEL=gemini-helium-low ;; esac; fi
+MODEL_ARG=(); [ "$MODEL" = default ] || MODEL_ARG=(--model "$MODEL")
+echo "$MODEL" > "$OUT/model"
 cd "$APP"
 
 case "$TOOL" in
